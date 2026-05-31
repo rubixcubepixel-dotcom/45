@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #0f1117;
+    color: #e8e8e8;
+    font-family: 'Noto Serif JP', Georgia, serif;
+  }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0f1117; }
+  ::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 3px; }
+
+  header {
+    border-bottom: 1px solid #2a2a3a;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #13141f;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-title { font-size: 17px; font-weight: 700; letter-spacing: 0.08em; }
+  .header-sub { font-size: 11px; color: #555; margin-left: 8px; }
+  .tab-group { display: flex; gap: 6px; }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #666;
+    border-radius: 6px;
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #1e2130;
+    border-color: #3a3a5a;
+    color: #e8e8e8;
+  }
+
+  /* STUDY */
+  #study-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px;
+    gap: 16px;
+  }
+  .cat-filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .cat-filter-btn {
+    background: #13141f;
+    border: 1px solid #2a2a3a;
+    color: #666;
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .progress { font-size: 13px; color: #555; }
+  .flashcard {
+    width: min(520px, 100%);
+    min-height: 260px;
+    border-radius: 16px;
+    padding: 28px 24px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .card-badge {
+    font-size: 11px;
+    font-family: monospace;
+    border-radius: 4px;
+    padding: 2px 8px;
+    letter-spacing: 0.05em;
+    display: inline-block;
+  }
+  .card-side-label { font-size: 11px; color: #555; letter-spacing: 0.1em; }
+  .card-content {
+    flex: 1;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .card-hint { font-size: 12px; color: #333; text-align: center; margin-top: 8px; }
+  .nav-controls { display: flex; gap: 12px; align-items: center; }
+  .nav-btn {
+    background: #13141f;
+    border: 1px solid #2a2a3a;
+    color: #aaa;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .shuffle-btn {
+    background: #13141f;
+    border: 1px solid #e8a83844;
+    color: #e8a838;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .empty-msg { color: #555; font-size: 15px; padding: 40px; text-align: center; }
+
+  /* MANAGE */
+  #manage-view {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+  .form-box {
+    background: #13141f;
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .form-title { font-size: 13px; color: #888; margin-bottom: 12px; letter-spacing: 0.08em; }
+  .cat-select-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-select-btn {
+    background: #0f1117;
+    border: 1px solid #2a2a3a;
+    color: #666;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  textarea {
+    width: 100%;
+    background: #0f1117;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    color: #e8e8e8;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: 'Noto Serif JP', serif;
+    resize: vertical;
+    outline: none;
+    line-height: 1.7;
+    margin-bottom: 8px;
+    display: block;
+  }
+  textarea:focus { border-color: #3a3a5a; }
+  .btn-primary {
+    background: #e8a838;
+    border: none;
+    color: #0f1117;
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 700;
+    font-family: inherit;
+  }
+  .btn-secondary {
+    background: #13141f;
+    border: 1px solid #2a2a3a;
+    color: #aaa;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .io-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .cat-section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    margin: 12px 0 6px;
+  }
+  .card-row {
+    background: #13141f;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .card-row-text { flex: 1; min-width: 0; }
+  .card-row-front { font-size: 14px; color: #ddd; margin-bottom: 3px; word-break: break-all; }
+  .card-row-back { font-size: 12px; color: #666; word-break: break-all; }
+  .card-row-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    background: transparent;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #1e2130;
+    border: 1px solid #3a3a5a;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #ccc;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px #0008;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="header-title"></span>
+    <span class="header-sub">FLASHCARD</span>
+  </div>
+  <div class="tab-group">
+    <button class="tab-btn active" onclick="switchMode('study')"></button>
+    <button class="tab-btn" onclick="switchMode('manage')"></button>
+  </div>
+</header>
+
+<!-- STUDY VIEW -->
+<div id="study-view">
+  <div class="cat-filters" id="cat-filters"></div>
+  <div class="progress" id="progress"></div>
+  <div id="card-area"></div>
+  <div class="nav-controls" id="nav-controls" style="display:none">
+    <button class="nav-btn" onclick="goPrev()"> </button>
+    <button class="shuffle-btn" onclick="doShuffle()"></button>
+    <button class="nav-btn" onclick="goNext()"> </button>
+  </div>
+</div>
+
+<!-- MANAGE VIEW -->
+<div id="manage-view" style="display:none">
+  <div class="form-box">
+    <div class="form-title" id="form-title"></div>
+    <div class="cat-select-group" id="cat-select-group"></div>
+    <textarea id="input-front" rows="3" placeholder=""></textarea>
+    <textarea id="input-back" rows="4" placeholder=""></textarea>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn-primary" onclick="saveCard()"></button>
+      <button class="btn-secondary" id="cancel-btn" style="display:none" onclick="cancelEdit()"></button>
+    </div>
+  </div>
+  <div class="io-row">
+    <button class="btn-secondary" onclick="exportJSON()" style="font-size:12px"> JSON</button>
+    <label class="btn-secondary" style="font-size:12px;cursor:pointer">
+       JSON
+      <input type="file" accept=".json" onchange="importJSON(event)" style="display:none">
+    </label>
+  </div>
+  <div id="card-list"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const CATEGORIES = [
+  { id: "grammar",     label: "",   color: "#e8a838", frontLabel: "",  backLabel: "" },
+  { id: "composition", label: "",   color: "#5b9cf6", frontLabel: "",      backLabel: "" },
+  { id: "reading",     label: "", color: "#7ec98f", frontLabel: "",backLabel: "" },
+  { id: "vocab",       label: "",   color: "#c97ecc", frontLabel: "",backLabel: "" },
+];
+const STORAGE_KEY = "ikki_flashcards_v1";
+
+// --- State ---
+let cards = [];
+let deck = [];
+let deckIndex = 0;
+let flipped = false;
+let filterCat = "all";
+let currentMode = "study";
+let editId = null;
+let formCat = "grammar";
+let isAnimating = false;
+
+// --- Init ---
+function loadCards() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    cards = s ? JSON.parse(s) : getDefaultCards();
+  } catch(e) { cards = getDefaultCards(); }
+}
+function saveCards() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+function getDefaultCards() {
+  return [
+    { id: genId(), category: "grammar", front: "", back: "If S had p.p., S would have p.p.\nhadwould have", createdAt: Date.now() },
+    { id: genId(), category: "vocab", front: "ameliorate", back: "\n: ameliorate poverty", createdAt: Date.now() },
+  ];
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// --- Mode ---
+function switchMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && mode === 'study') || (i === 1 && mode === 'manage'));
+  });
+  document.getElementById('study-view').style.display  = mode === 'study'  ? 'flex' : 'none';
+  document.getElementById('manage-view').style.display = mode === 'manage' ? 'block' : 'none';
+  if (mode === 'manage') renderManage();
+}
+
+// --- Study ---
+function buildDeck() {
+  const filtered = filterCat === 'all' ? cards : cards.filter(c => c.category === filterCat);
+  deck = shuffle(filtered);
+  deckIndex = 0;
+  flipped = false;
+}
+function renderStudy() {
+  renderCatFilters();
+  renderCard();
+}
+function renderCatFilters() {
+  const el = document.getElementById('cat-filters');
+  const counts = {};
+  CATEGORIES.forEach(c => counts[c.id] = cards.filter(x => x.category === c.id).length);
+  const allActive = filterCat === 'all';
+  el.innerHTML = `
+    <button class="cat-filter-btn" onclick="setFilter('all')"
+      style="border-color:${allActive?'#e8e8e8':'#2a2a3a'};color:${allActive?'#e8e8e8':'#666'};background:${allActive?'#e8e8e822':'#13141f'}">
+       (${cards.length})
+    </button>
+    ${CATEGORIES.map(cat => {
+      const active = filterCat === cat.id;
+      return `<button class="cat-filter-btn" onclick="setFilter('${cat.id}')"
+        style="border-color:${active?cat.color:'#2a2a3a'};color:${active?cat.color:'#666'};background:${active?cat.color+'22':'#13141f'}">
+        ${cat.label} (${counts[cat.id]})
+      </button>`;
+    }).join('')}
+  `;
+}
+function setFilter(cat) {
+  filterCat = cat;
+  buildDeck();
+  renderStudy();
+}
+function renderCard() {
+  const area = document.getElementById('card-area');
+  const nav = document.getElementById('nav-controls');
+  const prog = document.getElementById('progress');
+  if (deck.length === 0) {
+    area.innerHTML = '<div class="empty-msg"><br></div>';
+    nav.style.display = 'none';
+    prog.textContent = '';
+    return;
+  }
+  nav.style.display = 'flex';
+  prog.textContent = `${deckIndex + 1} / ${deck.length}`;
+  const card = deck[deckIndex];
+  const cat = CATEGORIES.find(c => c.id === card.category);
+  const content = flipped ? card.back : card.front;
+  const fontSize = flipped ? '15px' : (content.length > 30 ? '16px' : '19px');
+  area.innerHTML = `
+    <div class="flashcard" onclick="flipCard()"
+      style="background:${flipped?'#1a1f2e':'#16192a'};border:1.5px solid ${cat.color};box-shadow:0 0 40px ${cat.color}22">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="card-badge" style="background:${cat.color}22;color:${cat.color};border:1px solid ${cat.color}44">${cat.label}</span>
+        <span style="font-size:11px;color:#444;margin-left:auto">${flipped?' ':' '}</span>
+      </div>
+      <div class="card-side-label">${flipped ? cat.backLabel : cat.frontLabel}</div>
+      <div class="card-content" style="font-size:${fontSize};color:${flipped?'#bbb':'#f0f0f0'};font-weight:${flipped?400:500}">${escHtml(content)}</div>
+      <div class="card-hint">${flipped?'':''}</div>
+    </div>
+  `;
+}
+function flipCard() {
+  if (isAnimating) return;
+  isAnimating = true;
+  const area = document.getElementById('card-area');
+  area.style.opacity = '0';
+  area.style.transform = 'scale(0.97)';
+  setTimeout(() => {
+    flipped = !flipped;
+    renderCard();
+    area.style.opacity = '1';
+    area.style.transform = 'scale(1)';
+    isAnimating = false;
+  }, 150);
+}
+function goNext() {
+  if (deck.length === 0) return;
+  flipped = false;
+  deckIndex = (deckIndex + 1) % deck.length;
+  renderCard();
+}
+function goPrev() {
+  if (deck.length === 0) return;
+  flipped = false;
+  deckIndex = (deckIndex - 1 + deck.length) % deck.length;
+  renderCard();
+}
+function doShuffle() {
+  buildDeck();
+  renderCard();
+  showToast('');
+}
+document.getElementById('card-area').style.transition = 'opacity 0.15s, transform 0.15s';
+
+// --- Manage ---
+function renderManage() {
+  renderCatSelectGroup();
+  renderCardList();
+  updateFormPlaceholders();
+}
+function renderCatSelectGroup() {
+  const el = document.getElementById('cat-select-group');
+  el.innerHTML = CATEGORIES.map(cat => {
+    const active = formCat === cat.id;
+    return `<button class="cat-select-btn" onclick="setFormCat('${cat.id}')"
+      style="border-color:${active?cat.color:'#2a2a3a'};color:${active?cat.color:'#666'};background:${active?cat.color+'22':'#0f1117'}">
+      ${cat.label}
+    </button>`;
+  }).join('');
+}
+function setFormCat(cat) {
+  formCat = cat;
+  renderCatSelectGroup();
+  updateFormPlaceholders();
+}
+function updateFormPlaceholders() {
+  const cat = CATEGORIES.find(c => c.id === formCat);
+  document.getElementById('input-front').placeholder = `${cat.frontLabel}`;
+  document.getElementById('input-back').placeholder = `${cat.backLabel}`;
+}
+function saveCard() {
+  const front = document.getElementById('input-front').value.trim();
+  const back  = document.getElementById('input-back').value.trim();
+  if (!front || !back) { showToast(''); return; }
+  if (editId) {
+    cards = cards.map(c => c.id === editId ? { ...c, category: formCat, front, back } : c);
+    cancelEdit();
+    showToast('');
+  } else {
+    cards.push({ id: genId(), category: formCat, front, back, createdAt: Date.now() });
+    document.getElementById('input-front').value = '';
+    document.getElementById('input-back').value = '';
+    showToast('');
+  }
+  saveCards();
+  buildDeck();
+  renderManage();
+  if (currentMode === 'study') renderStudy();
+}
+function startEdit(id) {
+  const card = cards.find(c => c.id === id);
+  if (!card) return;
+  editId = id;
+  formCat = card.category;
+  document.getElementById('input-front').value = card.front;
+  document.getElementById('input-back').value = card.back;
+  document.getElementById('form-title').textContent = '';
+  document.getElementById('cancel-btn').style.display = 'inline-block';
+  renderCatSelectGroup();
+  updateFormPlaceholders();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function cancelEdit() {
+  editId = null;
+  document.getElementById('input-front').value = '';
+  document.getElementById('input-back').value = '';
+  document.getElementById('form-title').textContent = '';
+  document.getElementById('cancel-btn').style.display = 'none';
+}
+function deleteCard(id) {
+  if (!confirm('')) return;
+  cards = cards.filter(c => c.id !== id);
+  if (editId === id) cancelEdit();
+  saveCards();
+  buildDeck();
+  renderManage();
+  showToast('');
+}
+function renderCardList() {
+  const el = document.getElementById('card-list');
+  let html = '';
+  CATEGORIES.forEach(cat => {
+    const catCards = cards.filter(c => c.category === cat.id);
+    if (catCards.length === 0) return;
+    html += `<div class="cat-section-label" style="color:${cat.color}">${cat.label} (${catCards.length})</div>`;
+    catCards.forEach(card => {
+      html += `
+        <div class="card-row" style="border-left:3px solid ${cat.color}66">
+          <div class="card-row-text">
+            <div class="card-row-front">${escHtml(card.front)}</div>
+            <div class="card-row-back">${escHtml(card.back)}</div>
+          </div>
+          <div class="card-row-btns">
+            <button class="icon-btn" onclick="startEdit('${card.id}')" style="border:1px solid #5b9cf644;color:#5b9cf6"></button>
+            <button class="icon-btn" onclick="deleteCard('${card.id}')" style="border:1px solid #e06c6c44;color:#e06c6c"></button>
+          </div>
+        </div>`;
+    });
+  });
+  if (!html) html = '<div style="color:#555;text-align:center;padding:24px"></div>';
+  el.innerHTML = html;
+}
+
+// --- Export / Import ---
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `flashcards_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('');
+}
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!Array.isArray(imported)) throw new Error();
+      cards = imported;
+      saveCards();
+      buildDeck();
+      renderManage();
+      if (currentMode === 'study') renderStudy();
+      showToast(`${imported.length}`);
+    } catch { showToast(''); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// --- Toast ---
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// --- Util ---
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// --- Boot ---
+loadCards();
+buildDeck();
+renderStudy();
+</script>
+</body>
+</html>
